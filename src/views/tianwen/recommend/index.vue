@@ -31,8 +31,15 @@
       <el-table-column label="推荐" min-width="180"><template slot-scope="s">{{ s.row.market||'-' }} · {{ s.row.direction||'-' }}<div class="muted">盘口 {{ displayHandicap(s.row) }} / 赔率 {{ valueOrDash(s.row.odds) }}</div></template></el-table-column>
       <el-table-column label="结果" width="110"><template slot-scope="s"><el-tag :type="tagType(s.row)">{{ (s.row.result&&s.row.result.label)||'待结算' }}</el-tag></template></el-table-column>
       <el-table-column label="推荐度" width="105"><template slot-scope="s"><b>{{ s.row.rate||'-' }}分</b></template></el-table-column>
+      <el-table-column label="AI解读" width="105">
+        <template slot-scope="s">
+          <el-tag v-if="s.row.aiAnalysis && s.row.aiAnalysis.manualLocked" type="warning" size="mini">人工精修</el-tag>
+          <el-tag v-else-if="s.row.aiAnalysis" type="success" size="mini">已生成</el-tag>
+          <span v-else class="muted">待生成</span>
+        </template>
+      </el-table-column>
       <el-table-column label="覆盖" width="100"><template slot-scope="s"><el-tag v-if="s.row.overrideApplied" size="mini">已修改</el-tag><span v-else class="muted">原始</span></template></el-table-column>
-      <el-table-column label="操作" width="145" fixed="right"><template slot-scope="s"><el-button v-hasPermi="['tianwen:recommend:edit']" type="text" @click="edit(s.row)">修改</el-button><el-button v-hasPermi="['tianwen:recommend:reset']" type="text" class="danger" @click="restore(s.row)">恢复</el-button></template></el-table-column>
+      <el-table-column label="操作" width="205" fixed="right"><template slot-scope="s"><el-button v-hasPermi="['tianwen:recommend:edit']" type="text" @click="editAi(s.row)">AI解读</el-button><el-button v-hasPermi="['tianwen:recommend:edit']" type="text" @click="edit(s.row)">修改</el-button><el-button v-hasPermi="['tianwen:recommend:reset']" type="text" class="danger" @click="restore(s.row)">恢复</el-button></template></el-table-column>
     </el-table>
     <pagination v-show="total>0" :total="total" :page.sync="q.page" :limit.sync="q.page_size" @pagination="getList" />
 
@@ -56,14 +63,26 @@
       </el-form>
       <div slot="footer"><el-button @click="dialog=false">取消</el-button><el-button type="primary" @click="save">保存</el-button></div>
     </el-dialog>
+
+    <el-dialog title="编辑 AI 深度解读（保存后将锁定，批量任务不覆盖）" :visible.sync="aiDialog" width="760px" append-to-body>
+      <el-form :model="aiForm" label-width="110px" size="small">
+        <el-form-item label="锁前看点（中文）"><el-input v-model="aiForm.teaserZh" type="textarea" :rows="2" placeholder="严禁包含推荐方向与具体比分"/></el-form-item>
+        <el-form-item label="锁前看点（英文）"><el-input v-model="aiForm.teaserEn" type="textarea" :rows="2"/></el-form-item>
+        <el-form-item label="核心结论（中文）"><el-input v-model="aiForm.headlineZh"/></el-form-item>
+        <el-form-item label="核心逻辑（中文）"><el-input v-model="aiForm.summaryZh" type="textarea" :rows="3"/></el-form-item>
+        <el-form-item label="风险边界（中文）"><el-input v-model="aiForm.riskNoteZh" type="textarea" :rows="2"/></el-form-item>
+        <el-form-item label="赛后复盘（中文）"><el-input v-model="aiForm.postMatchReviewZh" type="textarea" :rows="2"/></el-form-item>
+      </el-form>
+      <div slot="footer"><el-button @click="aiDialog=false">取消</el-button><el-button type="primary" @click="saveAi">保存 AI 解读</el-button></div>
+    </el-dialog>
   </div>
 </template>
 
 <script>
-import { listTianwenRecommendations, updateTianwenRecommendation, resetTianwenRecommendation } from '@/api/tianwen/recommend'
+import { listTianwenRecommendations, updateTianwenRecommendation, resetTianwenRecommendation, saveTianwenRecommendationAiAnalysis } from '@/api/tianwen/recommend'
 export default {
   name:'TianwenRecommend',
-  data(){ return { loading:false,list:[],total:0,counts:{},dialog:false,currentId:'',q:{q:'',match_id:'',model:'',market:'',status:'',min_rate:90,max_rate:undefined,page:1,page_size:20},form:{} } },
+  data(){ return { loading:false,list:[],total:0,counts:{},dialog:false,aiDialog:false,currentId:'',q:{q:'',match_id:'',model:'',market:'',status:'',min_rate:90,max_rate:undefined,page:1,page_size:20},form:{},aiForm:{} } },
   computed:{ hitRate(){ const f=Number(this.counts.finished||0); return f?((Number(this.counts.hit||0)/f)*100).toFixed(2):'0.00' } },
   created(){ this.getList() },
   methods:{
@@ -76,6 +95,8 @@ export default {
     search(){this.q.page=1;this.getList()}, resetQuery(){this.q={q:'',match_id:'',model:'',market:'',status:'',min_rate:90,max_rate:undefined,page:1,page_size:20};this.getList()},
     edit(r){ this.currentId=this.recId(r); const s=r.script||{}; this.form={league_name:r.league_name,home_team:r.home_team,guest_team:r.guest_team,market:r.market,direction:r.direction,stage:r.stage,handicap:r.handicap,display_handicap:r.display_handicap,odds:r.odds,rate:r.rate,final_score:r.final_score,result_status:String(r.result_status == null ? 0 : r.result_status),'script.score_range':Array.isArray(s.score_range)?s.score_range.join('/'):(s.score_range||'')};this.dialog=true },
     async save(){ await updateTianwenRecommendation({recommendationId:this.currentId,fields:this.form});this.$modal.msgSuccess('保存成功');this.dialog=false;this.getList() },
+    editAi(r){ this.currentId=this.recId(r); const ai=r.aiAnalysis||{}; this.aiForm={teaserZh:ai.teaserZh||'',teaserEn:ai.teaserEn||'',headlineZh:ai.headlineZh||'',summaryZh:ai.summaryZh||'',riskNoteZh:ai.riskNoteZh||'',postMatchReviewZh:ai.postMatchReviewZh||''}; this.aiDialog=true },
+    async saveAi(){ await saveTianwenRecommendationAiAnalysis({recommendationId:this.currentId,fields:this.aiForm}); this.$modal.msgSuccess('AI 解读已保存'); this.aiDialog=false; this.getList() },
     restore(r){ this.$modal.confirm('确认恢复上游原始推荐？').then(()=>resetTianwenRecommendation(this.recId(r))).then(()=>{this.$modal.msgSuccess('已恢复');this.getList()}).catch(()=>{}) }
   }
 }
