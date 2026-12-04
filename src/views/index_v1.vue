@@ -1,98 +1,116 @@
 <template>
-  <div class="dashboard-editor-container">
+  <div class="app-container home">
+    <el-card shadow="never" class="workspace-header">
+      <div class="workspace-title">天问体育管理工作台</div>
+      <div class="workspace-sub">选择下方业务模块进入推荐管理、用户资产与系统运维。</div>
+    </el-card>
 
-    <panel-group @handleSetLineChartData="handleSetLineChartData" />
-
-    <el-row style="background:#fff;padding:16px 16px 0;margin-bottom:32px;">
-      <line-chart :chart-data="lineChartData" />
-    </el-row>
-
-    <el-row :gutter="32">
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <raddar-chart />
-        </div>
-      </el-col>
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <pie-chart />
-        </div>
-      </el-col>
-      <el-col :xs="24" :sm="24" :lg="8">
-        <div class="chart-wrapper">
-          <bar-chart />
-        </div>
+    <el-row :gutter="16" class="workspace-grid">
+      <el-col v-for="item in modules" :key="item.path" :xs="24" :sm="12" :md="6">
+        <el-card shadow="hover" class="module-card" @click.native="navigateTo(item.path)">
+          <div class="module-icon">
+            <i :class="item.icon" />
+          </div>
+          <div class="module-name">{{ item.title }}</div>
+          <div class="module-desc">{{ item.desc }}</div>
+          <el-button type="text" size="small" class="module-link">进入模块 ›</el-button>
+        </el-card>
       </el-col>
     </el-row>
-
-    
   </div>
 </template>
 
 <script>
-import PanelGroup from './dashboard/PanelGroup'
-import LineChart from './dashboard/LineChart'
-import RaddarChart from './dashboard/RaddarChart'
-import PieChart from './dashboard/PieChart'
-import BarChart from './dashboard/BarChart'
-
-const lineChartData = {
-  newVisitis: {
-    expectedData: [100, 120, 161, 134, 105, 160, 165],
-    actualData: [120, 82, 91, 154, 162, 140, 145]
-  },
-  messages: {
-    expectedData: [200, 192, 120, 144, 160, 130, 140],
-    actualData: [180, 160, 151, 106, 145, 150, 130]
-  },
-  purchases: {
-    expectedData: [80, 100, 121, 104, 105, 90, 100],
-    actualData: [120, 90, 100, 138, 142, 130, 130]
-  },
-  shoppings: {
-    expectedData: [130, 140, 141, 142, 145, 150, 160],
-    actualData: [120, 82, 91, 154, 162, 140, 130]
-  }
-}
-
+/**
+ * 天问管理后台概览工作台，提供真实业务模块快捷入口。
+ */
 export default {
-  name: 'Index',
-  components: {
-    PanelGroup,
-    LineChart,
-    RaddarChart,
-    PieChart,
-    BarChart
-  },
+  name: 'IndexV1',
   data() {
     return {
-      lineChartData: lineChartData.newVisitis
+      modules: [
+        {
+          title: 'AI 推荐与赛事',
+          desc: '查看双模型赛前推荐、盘口赔率与完场结算状态。',
+          icon: 'el-icon-s-data',
+          path: '/tianwen/recommend'
+        },
+        {
+          title: '用户与资产管理',
+          desc: '检索注册用户、核对 USDT 余额及调整免费查看次数。',
+          icon: 'el-icon-user',
+          path: '/tianwen/user'
+        },
+        {
+          title: '后台账号权限',
+          desc: '维护管理员账号、角色权限与菜单访问控制。',
+          icon: 'el-icon-setting',
+          path: '/system/user'
+        },
+        {
+          title: '操作与登录日志',
+          desc: '审计后台关键操作记录与管理员登录会话。',
+          icon: 'el-icon-document',
+          path: '/monitor/operlog'
+        }
+      ]
     }
   },
   methods: {
-    handleSetLineChartData(type) {
-      this.lineChartData = lineChartData[type]
+    /**
+     * 跳转至指定后台业务路由。
+     * @param {string} path 目标路由路径
+     */
+    navigateTo(path) {
+      this.$router.push(path).catch(() => {})
     }
   }
 }
 </script>
 
-<style lang="scss" scoped>
-.dashboard-editor-container {
-  padding: 32px;
-  background-color: rgb(240, 242, 245);
-  position: relative;
-
-  .chart-wrapper {
-    background: #fff;
-    padding: 16px 16px 0;
-    margin-bottom: 32px;
-  }
+<style scoped lang="scss">
+.home {
+  padding: 20px;
 }
-
-@media (max-width:1024px) {
-  .chart-wrapper {
-    padding: 8px;
-  }
+.workspace-header {
+  margin-bottom: 18px;
+}
+.workspace-title {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1f2937;
+}
+.workspace-sub {
+  margin-top: 6px;
+  font-size: 13px;
+  color: #6b7280;
+}
+.workspace-grid {
+  row-gap: 16px;
+}
+.module-card {
+  cursor: pointer;
+  margin-bottom: 16px;
+}
+.module-icon {
+  font-size: 24px;
+  color: #409eff;
+  margin-bottom: 10px;
+}
+.module-name {
+  font-size: 16px;
+  font-weight: 600;
+  color: #111827;
+}
+.module-desc {
+  margin-top: 6px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: #6b7280;
+  min-height: 40px;
+}
+.module-link {
+  margin-top: 8px;
+  padding-left: 0;
 }
 </style>

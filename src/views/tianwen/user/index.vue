@@ -20,7 +20,7 @@
     <el-table v-loading="loading" :data="list" border stripe>
       <el-table-column label="ID" prop="id" width="80" />
       <el-table-column label="手机号" prop="phone" min-width="150" />
-      <el-table-column label="余额" width="120"><template slot-scope="s">¥{{ money(s.row.balance) }}</template></el-table-column>
+      <el-table-column label="余额" width="140"><template slot-scope="s">{{ money(s.row.balance) }} USDT</template></el-table-column>
       <el-table-column label="免费次数" prop="free_views_remaining" width="100" />
       <el-table-column label="解锁数" prop="unlock_count" width="90" />
       <el-table-column label="签到" min-width="150">
@@ -37,7 +37,7 @@
     <pagination v-show="total>0" :total="total" :page.sync="query.page" :limit.sync="query.page_size" @pagination="getList" />
 
     <el-dialog title="调整用户资产" :visible.sync="dialog" width="520px" append-to-body>
-      <el-alert v-if="current" :title="`用户 ${current.phone}，余额 ¥${money(current.balance)}，免费次数 ${current.free_views_remaining}`" type="info" :closable="false" />
+      <el-alert v-if="current" :title="`用户 ${current.phone}，余额 ${money(current.balance)} USDT，免费次数 ${current.free_views_remaining}`" type="info" :closable="false" />
       <el-form ref="form" :model="form" label-width="110px" style="margin-top:18px">
         <el-form-item label="余额增减"><el-input-number v-model="form.balanceDelta" :precision="2" :step="100" /></el-form-item>
         <el-form-item label="免费次数增减"><el-input-number v-model="form.freeViewsDelta" :step="1" /></el-form-item>
