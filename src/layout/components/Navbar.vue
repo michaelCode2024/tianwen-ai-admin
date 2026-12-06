@@ -9,39 +9,44 @@
       <top-bar id="topbar-container" class="topbar-container" />
     </template>
     <div class="right-menu">
-      <template v-if="device!=='mobile'">
+      <template v-if="device !== 'mobile'">
         <search id="header-search" class="right-menu-item" />
 
-        <el-tooltip content="源码地址" effect="dark" placement="bottom">
-          <ruo-yi-git id="ruoyi-git" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
-        <el-tooltip content="文档地址" effect="dark" placement="bottom">
-          <ruo-yi-doc id="ruoyi-doc" class="right-menu-item hover-effect" />
-        </el-tooltip>
-
         <screenfull id="screenfull" class="right-menu-item hover-effect" />
-
-        <el-tooltip content="布局大小" effect="dark" placement="bottom">
-          <size-select id="size-select" class="right-menu-item hover-effect" />
-        </el-tooltip>
 
         <el-tooltip content="消息通知" effect="dark" placement="bottom">
           <header-notice id="header-notice" class="right-menu-item hover-effect" />
         </el-tooltip>
-
       </template>
 
-      <el-dropdown class="avatar-container right-menu-item hover-effect" trigger="hover">
-        <div class="avatar-wrapper">
-          <img :src="avatar" class="user-avatar">
-          <span class="user-nickname"> {{ nickName }} </span>
-        </div>
+      <button
+        id="btnAdminRefresh"
+        type="button"
+        class="ks-icon-btn navbar-refresh-btn"
+        :class="{ 'is-loading': refreshing }"
+        :disabled="refreshing"
+        title="刷新当前视图"
+        aria-label="刷新当前视图"
+        @click="refreshCurrentPage"
+      >
+        <svg class="ks-refresh-svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36" />
+          <polyline points="21 3 21 9 15 9" />
+        </svg>
+      </button>
+
+      <el-dropdown class="avatar-container right-menu-item" trigger="click">
+        <button type="button" class="ks-account-chip" title="打开个人中心菜单">
+          <img v-if="avatar" :src="avatar" class="user-avatar" alt="" />
+          <span v-else class="user-avatar-fallback">{{ avatarInitial }}</span>
+          <span class="user-nickname">{{ nickName || '管理员' }}</span>
+          <span class="ks-admin-badge">ADMIN</span>
+        </button>
         <el-dropdown-menu slot="dropdown">
           <router-link to="/user/profile">
             <el-dropdown-item>个人中心</el-dropdown-item>
           </router-link>
-          <el-dropdown-item @click.native="setLayout" v-if="setting">
+          <el-dropdown-item v-if="setting" @click.native="setLayout">
             <span>布局设置</span>
           </el-dropdown-item>
           <el-dropdown-item @click.native="lockScreen">
@@ -64,12 +69,12 @@ import TopBar from './TopBar'
 import Logo from './Sidebar/Logo'
 import Hamburger from '@/components/Hamburger'
 import Screenfull from '@/components/Screenfull'
-import SizeSelect from '@/components/SizeSelect'
 import Search from '@/components/HeaderSearch'
-import RuoYiGit from '@/components/RuoYi/Git'
-import RuoYiDoc from '@/components/RuoYi/Doc'
 import HeaderNotice from './HeaderNotice'
 
+/**
+ * 天问管理后台 Luminous 吸顶导航栏，集成 36x36 旋转刷新按钮与顶栏右上角交互式个人中心芯片。
+ */
 export default {
   components: {
     Breadcrumb,
@@ -78,11 +83,13 @@ export default {
     TopBar,
     Hamburger,
     Screenfull,
-    SizeSelect,
     Search,
-    RuoYiGit,
-    RuoYiDoc,
     HeaderNotice
+  },
+  data() {
+    return {
+      refreshing: false
+    }
   },
   computed: {
     ...mapGetters([
@@ -91,6 +98,10 @@ export default {
       'device',
       'nickName'
     ]),
+    avatarInitial() {
+      const name = String(this.nickName || '管').trim()
+      return name ? name.charAt(0).toUpperCase() : '管'
+    },
     setting: {
       get() {
         return this.$store.state.settings.showSettings
@@ -108,18 +119,45 @@ export default {
     }
   },
   methods: {
+    /** 切换左侧导航栏展开/折叠状态。 */
     toggleSideBar() {
       this.$store.dispatch('app/toggleSideBar')
     },
-    setLayout(event) {
+    /** 触发当前激活标签页刷新并保持至少 280ms 旋转防连击反馈。 */
+    refreshCurrentPage() {
+      if (this.refreshing) {
+        return
+      }
+      this.refreshing = true
+      const startTs = Date.now()
+      const finish = () => {
+        const wait = Math.max(0, 280 - (Date.now() - startTs))
+        setTimeout(() => {
+          this.refreshing = false
+        }, wait)
+      }
+      try {
+        if (this.$tab && typeof this.$tab.refreshPage === 'function') {
+          Promise.resolve(this.$tab.refreshPage(this.$route)).finally(finish)
+          return
+        }
+      } catch (e) {
+        // 回退路由重定向刷新
+      }
+      this.$router.replace({ path: '/redirect' + this.$route.fullPath }).catch(() => {}).finally(finish)
+    },
+    /** 打开右侧布局设置抽屉。 */
+    setLayout() {
       this.$emit('setLayout')
     },
+    /** 锁定当前后台会话并跳转至锁屏页。 */
     lockScreen() {
       const currentPath = this.$route.fullPath
       this.$store.dispatch('lock/lockScreen', currentPath).then(() => {
         this.$router.push('/lock')
       })
     },
+    /** 确认并注销当前管理员登录态。 */
     logout() {
       this.$confirm('确定注销并退出系统吗？', '提示', {
         confirmButtonText: '确定',
@@ -143,29 +181,32 @@ export default {
 }
 
 .navbar {
-  height: 50px;
+  height: 56px;
   overflow: hidden;
   position: relative;
-  background: #fff;
-  box-shadow: 0 1px 4px rgba(0,21,41,.08);
+  background: rgba(255, 255, 255, 0.90);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid #E2E7FF;
+  box-shadow: 0 2px 10px -6px rgba(19, 27, 46, 0.08);
   display: flex;
   align-items: center;
-  // padding: 0 8px;
+  padding-right: 16px;
   box-sizing: border-box;
 
   .hamburger-container {
-    line-height: 46px;
+    line-height: 56px;
     height: 100%;
     cursor: pointer;
-    transition: background .3s;
-    -webkit-tap-highlight-color:transparent;
+    transition: background 0.2s;
+    -webkit-tap-highlight-color: transparent;
     display: flex;
     align-items: center;
     flex-shrink: 0;
     margin-right: 8px;
 
     &:hover {
-      background: rgba(0, 0, 0, .025)
+      background: #F4F5FF;
     }
   }
 
@@ -189,9 +230,9 @@ export default {
 
   .right-menu {
     height: 100%;
-    line-height: 50px;
     display: flex;
     align-items: center;
+    gap: 10px;
     margin-left: auto;
 
     &:focus {
@@ -199,53 +240,90 @@ export default {
     }
 
     .right-menu-item {
-      display: inline-block;
-      padding: 0 8px;
-      height: 100%;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 6px;
+      height: 36px;
       font-size: 18px;
-      color: #5a5e66;
-      vertical-align: text-bottom;
+      color: #475569;
 
       &.hover-effect {
         cursor: pointer;
-        transition: background .3s;
+        border-radius: 10px;
+        transition: background 0.15s ease, color 0.15s ease;
 
         &:hover {
-          background: rgba(0, 0, 0, .025)
+          background: #F4F5FF;
+          color: #635BFF;
         }
       }
     }
 
-    .avatar-container {
-      margin-right: 0px;
-      padding-right: 0px;
+    .navbar-refresh-btn {
+      margin-left: 2px;
+    }
 
-      .avatar-wrapper {
-        margin-top: 10px;
-        right: 8px;
-        position: relative;
+    .avatar-container {
+      padding: 0;
+
+      .ks-account-chip {
+        height: 36px;
+        padding: 0 11px 0 5px;
+        border-radius: 999px;
+        border: 1px solid #E2E7FF;
+        background: #FFFFFF;
+        color: #131B2E;
+        font-size: 13px;
+        font-weight: 700;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+
+        &:hover {
+          border-color: #635BFF;
+          box-shadow: 0 4px 12px rgba(99, 91, 255, 0.14);
+        }
 
         .user-avatar {
-          cursor: pointer;
-          width: 30px;
-          height: 30px;
+          width: 26px;
+          height: 26px;
           border-radius: 50%;
+          object-fit: cover;
         }
 
-        .user-nickname{
-          position: relative;
-          bottom: 10px;
-          left: 2px;
-          font-size: 14px;
-          font-weight: bold;
-        }
-
-        .el-icon-caret-bottom {
-          cursor: pointer;
-          position: absolute;
-          right: -20px;
-          top: 25px;
+        .user-avatar-fallback {
+          width: 26px;
+          height: 26px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, #635BFF 0%, #7928CA 100%);
+          color: #FFFFFF;
           font-size: 12px;
+          font-weight: 800;
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+        }
+
+        .user-nickname {
+          font-size: 12.5px;
+          font-weight: 700;
+          color: #131B2E;
+          max-width: 110px;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          white-space: nowrap;
+        }
+
+        .ks-admin-badge {
+          font-size: 10px;
+          font-weight: 800;
+          padding: 2px 6px;
+          border-radius: 999px;
+          background: linear-gradient(135deg, #1E1B4B 0%, #4338CA 100%);
+          color: #FDE68A;
+          letter-spacing: 0.03em;
         }
       }
     }

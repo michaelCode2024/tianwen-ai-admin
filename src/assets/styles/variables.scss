@@ -1,30 +1,29 @@
-// base color
-$blue:#324157;
-$light-blue:#3A71A8;
-$red:#C03639;
-$pink: #E65D6E;
-$green: #30B08F;
-$tiffany: #4AB7BD;
-$yellow:#FEC171;
-$panGreen: #30B08F;
+// Luminous 浅色紫靛基础色板
+$blue: #635BFF;
+$light-blue: #7C74FF;
+$red: #E11D48;
+$pink: #FB7185;
+$green: #059669;
+$tiffany: #0284C7;
+$yellow: #D97706;
+$panGreen: #059669;
 
-// 默认菜单主题风格
-$base-menu-color: #bfcbd9;
-$base-menu-color-active: #ffffff;
-$base-menu-background: #1a1f2e;
-$base-logo-title-color: #ffffff;
+// Luminous 浅色侧边栏与菜单主题变量
+$base-menu-color: #475569;
+$base-menu-color-active: #5347EE;
+$base-menu-background: #FFFFFF;
+$base-logo-title-color: #131B2E;
 
-$base-menu-light-color:rgba(0,0,0,.70);
-$base-menu-light-background:#ffffff;
-$base-logo-light-title-color: #001529;
+$base-menu-light-color: #475569;
+$base-menu-light-background: #FFFFFF;
+$base-logo-light-title-color: #131B2E;
 
-$base-sub-menu-background: #141824;
-$base-sub-menu-hover: rgba(255,255,255,.06);
+$base-sub-menu-background: #FAF8FF;
+$base-sub-menu-hover: #F2F3FF;
 
-$base-sidebar-width: 200px;
+$base-sidebar-width: 210px;
 
-// the :export directive is the magic sauce for webpack
-// https://www.bluematador.com/blog/how-to-share-variables-between-js-and-sass
+// 导出给 JS 动态读取的 SCSS 变量映射
 :export {
   menuColor: $base-menu-color;
   menuLightColor: $base-menu-light-color;
@@ -35,5 +34,5 @@ $base-sidebar-width: 200px;
   subMenuHover: $base-sub-menu-hover;
   sideBarWidth: $base-sidebar-width;
   logoTitleColor: $base-logo-title-color;
-  logoLightTitleColor: $base-logo-light-title-color
+  logoLightTitleColor: $base-logo-light-title-color;
 }

@@ -401,11 +401,11 @@ $tags-bar-height: 34px;
   overflow: hidden;
 
   $btn-width: 28px;
-  $btn-color: #71717a;
-  $btn-hover-bg: #f0f2f5;
-  $btn-hover-color: #303133;
-  $btn-disabled-color: #c0c4cc;
-  $divider: 1px solid #d8dce5;
+  $btn-color: #64748B;
+  $btn-hover-bg: #F4F5FF;
+  $btn-hover-color: #635BFF;
+  $btn-disabled-color: #CBD5E1;
+  $divider: 1px solid #E2E7FF;
 
   .tags-nav-btn {
     flex-shrink: 0;
@@ -458,18 +458,19 @@ $tags-bar-height: 34px;
     }
   }
   &:not(.tags-view-container--chrome) .tags-view-wrapper .tags-view-item.active {
-    background-color: #42b983;
-    color: #fff;
-    border-color: #42b983;
+    background-color: #EEF0FF;
+    color: #5347EE;
+    border-color: #C7D2FE;
+    font-weight: 600;
     &::before {
       content: '';
-      background: #fff;
+      background: #635BFF;
       display: inline-block;
-      width: 8px;
-      height: 8px;
+      width: 7px;
+      height: 7px;
       border-radius: 50%;
       position: relative;
-      margin-right: 2px;
+      margin-right: 4px;
     }
   }
 

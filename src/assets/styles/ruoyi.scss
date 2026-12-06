@@ -1,7 +1,178 @@
 /**
-* 通用css样式布局处理
-* Copyright (c) 2019 ruoyi
-*/
+ * 通用 CSS 样式与 KitSpry Luminous 浅色紫靛体系覆盖
+ */
+
+:root {
+  --ks-bg: #FAF8FF;
+  --ks-surface: #FFFFFF;
+  --ks-surface-soft: #F2F3FF;
+  --ks-border: #E2E7FF;
+  --ks-ink: #131B2E;
+  --ks-ink-secondary: #475569;
+  --ks-ink-muted: #64748B;
+  --ks-indigo: #635BFF;
+  --ks-indigo-dark: #5347EE;
+  --ks-violet: #7928CA;
+}
+
+@keyframes ksSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 统一 36x36 旋转刷新图标按钮 */
+.ks-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid #E2E7FF;
+  background: #FFFFFF;
+  color: #475569;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+  padding: 0;
+  flex-shrink: 0;
+
+  &:hover:not(:disabled) {
+    border-color: #635BFF;
+    color: #635BFF;
+    background: #F4F5FF;
+  }
+
+  &.is-loading {
+    pointer-events: none;
+    border-color: #635BFF;
+    background: #F4F5FF;
+
+    .ks-refresh-svg {
+      animation: ksSpin 0.72s linear infinite;
+      color: #635BFF;
+    }
+  }
+}
+
+/* 方案 B 实心紫靛渐变立体小方标外链箭头 */
+.ks-ext-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #635BFF 0%, #7928CA 100%);
+  color: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 10px -4px rgba(99, 91, 255, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+/* Luminous 全局背景、卡片与表格体系 */
+body {
+  background-color: #FAF8FF;
+  color: #131B2E;
+  font-family: "Plus Jakarta Sans", "Noto Sans SC", "Noto Sans JP", "Noto Sans KR", "PingFang SC", "Microsoft YaHei", sans-serif;
+}
+
+.app-main {
+  background-color: #FAF8FF;
+}
+
+.el-card {
+  border-radius: 16px !important;
+  border: 1px solid #E2E7FF !important;
+  background: #FFFFFF;
+  box-shadow: 0 10px 28px -14px rgba(19, 27, 46, 0.08), 0 2px 6px rgba(99, 91, 255, 0.04) !important;
+}
+
+.el-button--primary {
+  background: linear-gradient(135deg, #635BFF 0%, #5347EE 50%, #7928CA 100%) !important;
+  border-color: #635BFF !important;
+  box-shadow: 0 6px 16px -6px rgba(99, 91, 255, 0.45);
+
+  &:hover,
+  &:focus {
+    filter: brightness(1.06);
+  }
+}
+
+/* Luminous 浅色侧边栏与多级菜单缩进引导线 */
+#app .sidebar-container {
+  background-color: #FFFFFF !important;
+  border-right: 1px solid #E2E7FF !important;
+  box-shadow: 4px 0 20px -12px rgba(19, 27, 46, 0.08) !important;
+
+  .sidebar-logo-container {
+    background-color: #FFFFFF !important;
+    border-bottom: 1px solid #EEF0FF;
+
+    .sidebar-title {
+      color: #131B2E !important;
+      font-weight: 700;
+    }
+  }
+
+  .el-menu {
+    background-color: #FFFFFF !important;
+  }
+
+  .el-menu-item,
+  .el-submenu__title {
+    color: #475569 !important;
+    border-radius: 10px;
+    margin: 2px 8px;
+    transition: background-color 0.16s ease, color 0.16s ease;
+
+    &:hover {
+      background-color: #F4F5FF !important;
+      color: #5347EE !important;
+    }
+  }
+
+  .el-menu-item.is-active {
+    background-color: #EEF0FF !important;
+    color: #5347EE !important;
+    font-weight: 600;
+
+    &::before {
+      background-color: transparent !important;
+      border-right: 3px solid #635BFF !important;
+    }
+  }
+
+  .el-submenu.is-active > .el-submenu__title {
+    color: #5347EE !important;
+    font-weight: 600;
+  }
+
+  .nest-menu {
+    position: relative;
+    margin-left: 14px;
+    padding-left: 8px;
+    border-left: 1px solid #E2E7FF;
+
+    .el-menu-item,
+    .el-submenu__title {
+      background-color: transparent !important;
+      min-width: auto !important;
+    }
+  }
+}
+
+/* 顶部标签栏 Luminous 对齐 */
+.tags-view-container {
+  background: #FFFFFF !important;
+  border-bottom: 1px solid #E2E7FF !important;
+
+  .tags-view-wrapper .tags-view-item.active {
+    background-color: #EEF0FF !important;
+    color: #5347EE !important;
+    border-color: #C7D2FE !important;
+    font-weight: 600;
+  }
+}
 
 /** 基础通用 **/
 .pt5 {
@@ -93,13 +264,19 @@
 }
 
 .el-table {
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #E2E7FF;
+
   .el-table__header-wrapper, .el-table__fixed-header-wrapper {
     th {
       word-break: break-word;
-      background-color: #f8f8f9;
-      color: #515a6e;
-      height: 40px;
+      background-color: #F2F3FF;
+      color: #131B2E;
+      height: 42px;
       font-size: 13px;
+      font-weight: 700;
+      border-bottom: 1px solid #E2E7FF;
     }
   }
 
