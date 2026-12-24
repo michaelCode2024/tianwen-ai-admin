@@ -1,8 +1,6 @@
 import store from '@/store'
-import router from '@/router'
 import cache from '@/plugins/cache'
-import { MessageBox } from 'element-ui'
-import { login, logout, getInfo } from '@/api/login'
+import { ssoLogin, logout, getInfo } from '@/api/login'
 import { getToken, setToken, removeToken } from '@/utils/auth'
 import { isHttp, isEmpty } from "@/utils/validate"
 import defAva from '@/assets/images/profile.jpg'
@@ -43,18 +41,20 @@ const user = {
   },
 
   actions: {
-    // 登录
-    Login({ commit }, userInfo) {
-      const username = userInfo.username.trim()
-      const password = userInfo.password
-      const code = userInfo.code
-      const uuid = userInfo.uuid
+    /**
+     * 通过统一登录中心短期 sso_token 完成管理员认证并持久化 JWT。
+     *
+     * @param {object} context Vuex action 上下文
+     * @param {string} ssoToken auth.kitspry.com 返回的短期断言令牌
+     * @returns {Promise<void>} 认证成功后兑现，失败则拒绝并保留错误提示
+     */
+    SsoLogin({ commit }, ssoToken) {
       return new Promise((resolve, reject) => {
-        login(username, password, code, uuid).then(res => {
+        ssoLogin(ssoToken).then(res => {
           setToken(res.token)
           commit('SET_TOKEN', res.token)
           store.dispatch('lock/unlockScreen')
-          resolve()
+          resolve(res)
         }).catch(error => {
           reject(error)
         })
@@ -62,7 +62,7 @@ const user = {
     },
 
     // 获取用户信息
-    GetInfo({ commit, state }) {
+    GetInfo({ commit }) {
       return new Promise((resolve, reject) => {
         getInfo().then(res => {
           const user = res.user
@@ -81,18 +81,6 @@ const user = {
           commit('SET_NICK_NAME', user.nickName)
           commit('SET_AVATAR', avatar)
           cache.session.set('pwrChrtype', res.pwdChrtype)
-          /* 初始密码提示 */
-          if(res.isDefaultModifyPwd) {
-            MessageBox.confirm('您的密码还是初始密码，请修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
-              router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-            }).catch(() => {})
-          }
-          /* 过期密码提示 */
-          if(!res.isDefaultModifyPwd && res.isPasswordExpired) {
-            MessageBox.confirm('您的密码已过期，请尽快修改密码！',  '安全提示', {  confirmButtonText: '确定',  cancelButtonText: '取消',  type: 'warning' }).then(() => {
-              router.push({ name: 'Profile', params: { activeTab: 'resetPwd' } })
-            }).catch(() => {})
-          }
           resolve(res)
         }).catch(error => {
           reject(error)

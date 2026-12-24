@@ -9,8 +9,14 @@ import { isRelogin } from '@/utils/request'
 
 NProgress.configure({ showSpinner: false })
 
-const whiteList = ['/login', '/register']
+const whiteList = ['/login']
 
+/**
+ * 判断目标路由是否属于免登录白名单路径。
+ *
+ * @param {string} path 路由路径
+ * @returns {boolean} 命中白名单返回 true
+ */
 const isWhiteList = (path) => {
   return whiteList.some(pattern => isPathMatch(pattern, path))
 }

@@ -1,6 +1,24 @@
 import request from '@/utils/request'
 
-// 登录方法
+/**
+ * 使用统一登录中心颁发的短期 sso_token 换取若依后台管理员 JWT。
+ *
+ * @param {string} ssoToken auth.kitspry.com 下发的短期断言令牌
+ * @returns {Promise<object>} 包含 token 的认证结果
+ */
+export function ssoLogin(ssoToken) {
+  return request({
+    url: '/auth/sso-login',
+    headers: {
+      isToken: false,
+      repeatSubmit: false
+    },
+    method: 'post',
+    data: { ssoToken }
+  })
+}
+
+// 兼容历史引用：密码登录入口已在服务端停用
 export function login(username, password, code, uuid) {
   const data = {
     username,
@@ -19,7 +37,7 @@ export function login(username, password, code, uuid) {
   })
 }
 
-// 注册方法
+// 兼容历史引用：注册方法
 export function register(data) {
   return request({
     url: '/register',

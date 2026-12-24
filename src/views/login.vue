@@ -10,95 +10,44 @@
       </div>
       <h1 class="title">{{ title }}</h1>
 
-      <el-form ref="loginForm" :model="loginForm" :rules="loginRules" class="login-form">
-        <el-form-item prop="username">
-          <el-input
-            v-model="loginForm.username"
-            type="text"
-            auto-complete="off"
-            placeholder="管理员账号"
-          >
-            <svg-icon slot="prefix" icon-class="user" class="el-input__icon input-icon" />
-          </el-input>
-        </el-form-item>
-
-        <el-form-item prop="password">
-          <el-input
-            v-model="loginForm.password"
-            type="password"
-            auto-complete="off"
-            placeholder="登录密码"
-            @keyup.enter.native="handleLogin"
-          >
-            <svg-icon slot="prefix" icon-class="password" class="el-input__icon input-icon" />
-          </el-input>
-        </el-form-item>
-
-        <el-form-item v-if="captchaEnabled" prop="code">
-          <div class="captcha-row">
-            <el-input
-              v-model="loginForm.code"
-              auto-complete="off"
-              placeholder="验证码"
-              @keyup.enter.native="handleLogin"
-            >
-              <svg-icon slot="prefix" icon-class="validCode" class="el-input__icon input-icon" />
-            </el-input>
-            <button type="button" class="login-code" title="点击刷新验证码" @click="getCode">
-              <img v-if="codeUrl" :src="codeUrl" class="login-code-img" alt="验证码" />
-            </button>
-          </div>
-        </el-form-item>
-
-        <el-form-item style="width: 100%; margin-bottom: 0;">
-          <el-button
-            :loading="loading"
-            size="medium"
-            type="primary"
-            class="login-submit"
-            @click.native.prevent="handleLogin"
-          >
-            <span v-if="!loading">登录</span>
-            <span v-else>登录中...</span>
-          </el-button>
-        </el-form-item>
-      </el-form>
+      <div class="sso-actions">
+        <el-button
+          :loading="loading"
+          size="medium"
+          type="primary"
+          class="login-submit"
+          @click.native.prevent="handleGoogleSso"
+        >
+          <span class="google-g-pill" aria-hidden="true">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z" />
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24Z" />
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14Z" />
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96Z" />
+            </svg>
+          </span>
+          <span v-if="!loading">使用 Google 账号登录</span>
+          <span v-else>正在验证权限...</span>
+        </el-button>
+        <div v-if="errorMsg" class="auth-err" role="alert">{{ errorMsg }}</div>
+      </div>
     </section>
   </main>
 </template>
 
 <script>
-import { getCodeImg } from '@/api/login'
-import Cookies from 'js-cookie'
-import { encrypt, decrypt } from '@/utils/jsencrypt'
+const DEFAULT_SSO_BASE_URL = 'https://auth.kitspry.com'
 
 /**
- * 天问管理后台极简居中登录门禁（Luminous 浅色紫靛卡），配合 index.html noindex 避免信息外泄。
+ * 天问管理后台极简居中 Google SSO 登录门禁（Luminous 浅色紫靛卡），配合 index.html noindex 避免信息外泄。
  */
 export default {
   name: 'Login',
   data() {
     return {
       title: '天问管理后台',
-      codeUrl: '',
-      loginForm: {
-        username: '',
-        password: '',
-        rememberMe: false,
-        code: '',
-        uuid: ''
-      },
-      loginRules: {
-        username: [
-          { required: true, trigger: 'blur', message: '请输入管理员账号' }
-        ],
-        password: [
-          { required: true, trigger: 'blur', message: '请输入登录密码' }
-        ],
-        code: [{ required: true, trigger: 'change', message: '请输入验证码' }]
-      },
       loading: false,
-      captchaEnabled: true,
+      errorMsg: '',
       redirect: undefined
     }
   },
@@ -111,56 +60,54 @@ export default {
     }
   },
   created() {
-    this.getCode()
-    this.getCookie()
+    this.handleSsoCallback()
   },
   methods: {
-    /** 拉取登录图形验证码并更新 UUID。 */
-    getCode() {
-      getCodeImg().then(res => {
-        this.captchaEnabled = res.captchaEnabled === undefined ? true : res.captchaEnabled
-        if (this.captchaEnabled) {
-          this.codeUrl = 'data:image/gif;base64,' + res.img
-          this.loginForm.uuid = res.uuid
-        }
-      })
-    },
-    /** 从本地 Cookie 恢复上次保存的登录账号与密文密码。 */
-    getCookie() {
-      const username = Cookies.get('username')
-      const password = Cookies.get('password')
-      const rememberMe = Cookies.get('rememberMe')
-      this.loginForm = {
-        ...this.loginForm,
-        username: username === undefined ? this.loginForm.username : username,
-        password: password === undefined ? this.loginForm.password : decrypt(password),
-        rememberMe: rememberMe === undefined ? false : Boolean(rememberMe)
+    /**
+     * 跳转到统一认证中心发起管理员 Google 账号登录。
+     */
+    handleGoogleSso() {
+      if (this.loading) {
+        return
       }
+      const ssoBase = (process.env.VUE_APP_SSO_BASE_URL || DEFAULT_SSO_BASE_URL).replace(/\/+$/, '')
+      const returnUrl = new URL('/login', window.location.origin)
+      if (this.redirect) {
+        returnUrl.searchParams.set('redirect', this.redirect)
+      }
+      window.location.href = `${ssoBase}/login?return_to=${encodeURIComponent(returnUrl.toString())}&prompt=select_account`
     },
-    /** 校验表单并提交管理员登录请求。 */
-    handleLogin() {
-      this.$refs.loginForm.validate(valid => {
-        if (!valid) {
-          return
-        }
-        this.loading = true
-        if (this.loginForm.rememberMe) {
-          Cookies.set('username', this.loginForm.username, { expires: 30 })
-          Cookies.set('password', encrypt(this.loginForm.password), { expires: 30 })
-          Cookies.set('rememberMe', this.loginForm.rememberMe, { expires: 30 })
-        } else {
-          Cookies.remove('username')
-          Cookies.remove('password')
-          Cookies.remove('rememberMe')
-        }
-        this.$store.dispatch('Login', this.loginForm).then(() => {
-          this.$router.push({ path: this.redirect || '/' }).catch(() => {})
-        }).catch(() => {
-          this.loading = false
-          if (this.captchaEnabled) {
-            this.getCode()
-          }
-        })
+
+    /**
+     * 处理统一认证中心回跳携带的 sso_token 或错误状态，交换后台管理员 JWT。
+     */
+    handleSsoCallback() {
+      const query = (this.$route && this.$route.query) || {}
+      const errorCode = query.error
+      if (errorCode === 'forbidden') {
+        this.errorMsg = '当前账号暂无访问权限'
+        return
+      }
+      if (errorCode === 'invalid') {
+        this.errorMsg = 'Google 登录验证未通过，请重试'
+        return
+      }
+      const ssoToken = query.sso_token || query.ssoToken
+      if (!ssoToken) {
+        return
+      }
+      const cleanQuery = { ...query }
+      delete cleanQuery.sso_token
+      delete cleanQuery.ssoToken
+      this.$router.replace({ path: '/login', query: cleanQuery }).catch(() => {})
+
+      this.loading = true
+      this.errorMsg = ''
+      this.$store.dispatch('SsoLogin', ssoToken).then(() => {
+        this.$router.push({ path: this.redirect || '/' }).catch(() => {})
+      }).catch(err => {
+        this.loading = false
+        this.errorMsg = (err && err.message) || '当前账号暂无访问权限'
       })
     }
   }
@@ -169,7 +116,9 @@ export default {
 
 <style rel="stylesheet/scss" lang="scss" scoped>
 .login-gate {
+  box-sizing: border-box;
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -213,59 +162,10 @@ export default {
   color: #131B2E;
 }
 
-.login-form {
-  text-align: left;
-
-  ::v-deep .el-input__inner {
-    height: 44px;
-    border-radius: 12px;
-    border: 1px solid #E2E7FF;
-    background: #FAF8FF;
-    color: #131B2E;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
-
-    &:focus {
-      background: #FFFFFF;
-      border-color: #635BFF;
-      box-shadow: 0 0 0 3px rgba(99, 91, 255, 0.15);
-    }
-  }
-
-  .input-icon {
-    height: 44px;
-    width: 14px;
-    margin-left: 2px;
-    color: #64748B;
-  }
-}
-
-.captcha-row {
+.sso-actions {
   display: flex;
-  align-items: center;
-  gap: 10px;
-
-  .el-input {
-    flex: 1;
-  }
-}
-
-.login-code {
-  width: 112px;
-  height: 44px;
-  padding: 0;
-  border-radius: 12px;
-  border: 1px solid #E2E7FF;
-  background: #FAF8FF;
-  overflow: hidden;
-  cursor: pointer;
-  flex-shrink: 0;
-}
-
-.login-code-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .login-submit {
@@ -277,5 +177,31 @@ export default {
   background: linear-gradient(135deg, #635BFF 0%, #5347EE 50%, #7928CA 100%) !important;
   border: none !important;
   box-shadow: 0 10px 24px -8px rgba(99, 91, 255, 0.48);
+
+  ::v-deep > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+}
+
+.google-g-pill {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: #FFFFFF;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.auth-err {
+  min-height: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #E11D48;
+  text-align: center;
 }
 </style>

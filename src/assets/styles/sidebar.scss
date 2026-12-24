@@ -41,12 +41,14 @@
     }
 
     .el-scrollbar {
-      height: 100%;
+      flex: 1;
+      min-height: 0;
+      height: auto;
     }
 
     &.has-logo {
       .el-scrollbar {
-        height: calc(100% - 50px);
+        height: auto;
       }
     }
 

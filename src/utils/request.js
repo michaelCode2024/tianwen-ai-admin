@@ -95,7 +95,7 @@ service.interceptors.response.use(res => {
       })
     }
     return Promise.reject('无效的会话，或者会话已过期，请重新登录。')
-  } else if (code === 500) {
+  } else if (code === 403 || code === 500) {
     Message({ message: msg, type: 'error' })
     return Promise.reject(new Error(msg))
   } else if (code === 601) {
@@ -110,8 +110,12 @@ service.interceptors.response.use(res => {
 },
 error => {
   console.log('err' + error)
+  const respData = error && error.response && error.response.data
+  const backendMsg = respData && (respData.msg || respData.message)
   let { message } = error
-  if (message == "Network Error") {
+  if (backendMsg) {
+    message = backendMsg
+  } else if (message == "Network Error") {
     message = "后端接口连接异常"
   } else if (message.includes("timeout")) {
     message = "系统接口请求超时"
@@ -119,7 +123,7 @@ error => {
     message = "系统接口" + message.slice(-3) + "异常"
   }
   Message({ message: message, type: 'error', duration: 5 * 1000 })
-  return Promise.reject(error)
+  return Promise.reject(new Error(message))
 }
 )
 
