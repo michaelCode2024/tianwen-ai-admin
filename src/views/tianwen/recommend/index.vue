@@ -39,6 +39,12 @@
         </template>
       </el-table-column>
       <el-table-column label="覆盖" width="100"><template slot-scope="s"><el-tag v-if="s.row.overrideApplied" size="mini">已修改</el-tag><span v-else class="muted">原始</span></template></el-table-column>
+      <el-table-column label="开赛 / 更新时间" width="170">
+        <template slot-scope="s">
+          <div style="font-size:12px;color:#334155;">开赛：{{ s.row.match_time || '-' }}</div>
+          <div class="muted">更新：{{ s.row.updated_at || s.row.updatedAt || s.row.created_at || '-' }}</div>
+        </template>
+      </el-table-column>
       <el-table-column label="操作" width="205" fixed="right"><template slot-scope="s"><el-button v-hasPermi="['tianwen:recommend:edit']" type="text" @click="editAi(s.row)">AI解读</el-button><el-button v-hasPermi="['tianwen:recommend:edit']" type="text" @click="edit(s.row)">修改</el-button><el-button v-hasPermi="['tianwen:recommend:reset']" type="text" class="danger" @click="restore(s.row)">恢复</el-button></template></el-table-column>
     </el-table>
     <pagination v-show="total>0" :total="total" :page.sync="q.page" :limit.sync="q.page_size" @pagination="getList" />

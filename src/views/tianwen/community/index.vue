@@ -170,11 +170,15 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column label="互动 / 状态" width="165">
+            <el-table-column label="互动 / 状态" width="145">
               <template slot-scope="s">
                 <el-tag :type="statusTagType(s.row.status)" size="mini">{{ statusLabel(s.row.status) }}</el-tag>
                 <div class="muted">{{ Number(s.row.likeCount || s.row.like_count || 0) }} 赞 · {{ Number(s.row.commentCount || s.row.comment_count || 0) }} 评</div>
-                <div class="muted">{{ s.row.createdAt || s.row.created_at || '-' }}</div>
+              </template>
+            </el-table-column>
+            <el-table-column label="发布时间" width="165">
+              <template slot-scope="s">
+                <span style="font-size: 12px; color: #475569;">{{ s.row.createdAt || s.row.created_at || '-' }}</span>
               </template>
             </el-table-column>
             <el-table-column label="操作" width="250" fixed="right">
