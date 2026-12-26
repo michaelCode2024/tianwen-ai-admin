@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="512" height="512" fill="none">
+  <defs>
+    <linearGradient id="bg-tianwen" x1="12" y1="8" x2="108" y2="112" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FF7B6E"/>
+      <stop offset="52%" stop-color="#F0473D"/>
+      <stop offset="100%" stop-color="#C8232C"/>
+    </linearGradient>
+    <radialGradient id="topGlow-tianwen" cx="35%" cy="18%" r="62%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.52"/>
+      <stop offset="55%" stop-color="#FFFFFF" stop-opacity="0.12"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="botGlow-tianwen" cx="75%" cy="92%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="rim-tianwen" x1="16" y1="10" x2="104" y2="110" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72"/>
+      <stop offset="38%" stop-color="#FFFFFF" stop-opacity="0.18"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.38"/>
+    </linearGradient>
+    <linearGradient id="glassWhite-tianwen" x1="25" y1="22" x2="95" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.98"/>
+      <stop offset="60%" stop-color="#F4F8FF" stop-opacity="0.88"/>
+      <stop offset="100%" stop-color="#DCEAFF" stop-opacity="0.78"/>
+    </linearGradient>
+    <linearGradient id="glassSoft-tianwen" x1="25" y1="22" x2="95" y2="98" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62"/>
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.26"/>
+    </linearGradient>
+    <filter id="glyphShadow-tianwen" x="-15%" y="-15%" width="130%" height="135%">
+      <feDropShadow dx="0" dy="4" stdDeviation="3.5" flood-color="#0B132B" flood-opacity="0.22"/>
+    </filter>
+    <clipPath id="squircle-tianwen">
+      <rect x="4" y="4" width="112" height="112" rx="28"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#squircle-tianwen)">
+    <rect x="4" y="4" width="112" height="112" rx="28" fill="url(#bg-tianwen)"/>
+    <ellipse cx="44" cy="20" rx="54" ry="30" fill="url(#topGlow-tianwen)"/>
+    <ellipse cx="84" cy="108" rx="46" ry="26" fill="url(#botGlow-tianwen)"/>
+    <path d="M12 34 C24 14, 96 14, 108 34 L108 8 L12 8 Z" fill="#FFFFFF" fill-opacity="0.10"/>
+    <g filter="url(#glyphShadow-tianwen)">
+      
+        <path d="M40 33 V46 M60 29 V43 M80 33 V46" stroke="#FFFFFF" stroke-width="3.4" stroke-linecap="round"/>
+        <path d="M40 33 L49 36 L40 39 Z M60 29 L69 32 L60 35 Z M80 33 L89 36 L80 39 Z" fill="#FFFFFF"/>
+        <ellipse cx="60" cy="54" rx="33" ry="13" fill="url(#glassSoft-tianwen)" stroke="#FFFFFF" stroke-width="3.6"/>
+        <path d="M27 54 V73 C27 81.5 41.8 88 60 88 C78.2 88 93 81.5 93 73 V54 C93 62.5 78.2 68 60 68 C41.8 68 27 62.5 27 54 Z" fill="url(#glassWhite-tianwen)"/>
+        <path d="M51 87 V74 C51 70 55 68 60 68 C65 68 69 70 69 74 V87" fill="#D93232" fill-opacity="0.72"/>
+        
+    </g>
+  </g>
+  <rect x="5.2" y="5.2" width="109.6" height="109.6" rx="26.8" stroke="url(#rim-tianwen)" stroke-width="2.4"/>
+</svg>

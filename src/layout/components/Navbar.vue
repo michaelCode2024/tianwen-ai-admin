@@ -40,7 +40,6 @@
           <img v-if="avatar" :src="avatar" class="user-avatar" alt="" />
           <span v-else class="user-avatar-fallback">{{ avatarInitial }}</span>
           <span class="user-nickname">{{ nickName || '管理员' }}</span>
-          <span class="ks-admin-badge">ADMIN</span>
         </button>
         <el-dropdown-menu slot="dropdown">
           <router-link to="/user/profile">
@@ -181,21 +180,21 @@ export default {
 }
 
 .navbar {
-  height: 56px;
+  height: 52px;
   overflow: hidden;
   position: relative;
-  background: rgba(255, 255, 255, 0.90);
+  background: rgba(255, 255, 255, 0.92);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid #E2E7FF;
-  box-shadow: 0 2px 10px -6px rgba(19, 27, 46, 0.08);
+  border-bottom: 1px solid #E5E9F5;
+  box-shadow: none;
   display: flex;
   align-items: center;
   padding-right: 16px;
   box-sizing: border-box;
 
   .hamburger-container {
-    line-height: 56px;
+    line-height: 52px;
     height: 100%;
     cursor: pointer;
     transition: background 0.2s;
@@ -261,29 +260,38 @@ export default {
 
     .navbar-refresh-btn {
       margin-left: 2px;
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 9px;
+      box-shadow: none;
+      &:hover {
+        background: #F1F3FA;
+        color: #635BFF;
+      }
     }
 
     .avatar-container {
       padding: 0;
 
       .ks-account-chip {
-        height: 36px;
-        padding: 0 11px 0 5px;
-        border-radius: 999px;
-        border: 1px solid #E2E7FF;
-        background: #FFFFFF;
+        height: 34px;
+        padding: 0 8px 0 4px;
+        border-radius: 10px;
+        border: none;
+        background: transparent;
         color: #131B2E;
         font-size: 13px;
-        font-weight: 700;
+        font-weight: 600;
         cursor: pointer;
         display: inline-flex;
         align-items: center;
         gap: 7px;
-        transition: border-color 0.16s ease, box-shadow 0.16s ease;
+        transition: background-color 0.15s ease;
 
         &:hover {
-          border-color: #635BFF;
-          box-shadow: 0 4px 12px rgba(99, 91, 255, 0.14);
+          background: rgba(19, 27, 46, 0.05);
         }
 
         .user-avatar {

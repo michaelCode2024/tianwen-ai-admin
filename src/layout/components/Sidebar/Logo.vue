@@ -57,11 +57,13 @@ export default {
 
 .sidebar-logo-container {
   position: relative;
-  height: 50px;
-  line-height: 50px;
+  height: 52px;
+  line-height: 52px;
   background: #2b2f3a;
   text-align: center;
   overflow: hidden;
+  box-sizing: border-box;
+  border-bottom: 1px solid #E5E9F5;
 
   & .sidebar-logo-link {
     height: 100%;
@@ -70,6 +72,7 @@ export default {
     & .sidebar-logo {
       width: 32px;
       height: 32px;
+      border-radius: 9px;
       vertical-align: middle;
       margin-right: 12px;
     }
@@ -79,7 +82,7 @@ export default {
       margin: 0;
       color: #fff;
       font-weight: 600;
-      line-height: 50px;
+      line-height: 52px;
       font-size: 14px;
       font-family: Avenir, Helvetica Neue, Arial, Helvetica, sans-serif;
       vertical-align: middle;
